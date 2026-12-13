@@ -1,31 +1,34 @@
-"""The fridge light gives its 3 a.m. witness statement.
+"""Witness statement, filed by the fridge light at 3 a.m.
 
-One line, four beats: the light's job, the cake, the whispered excuse
-and the breakfast blame, then who was actually awake.
+The statement runs: who the light shines for, whose cake vanished,
+the excuse whispered over it, who gets blamed at breakfast, and
+finally who was awake to see the whole thing.
 """
 
 import os
+from pathlib import Path
 
-WITNESS_STATEMENT = (
+# Kept in two halves so the turn after the excuse stays visible.
+STATEMENT = (
     "I shine for everyone, but at 3 a.m. you ate your wife's birthday cake "
     "whispering 'she hates stale cake'; you'll blame kids at breakfast"
     "—they slept. I didn't."
 )
 
 
-def output_folder():
-    for name in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
-        folder = os.environ.get(name)
-        if folder:
-            return folder
-    return "/output"
+def destination() -> Path:
+    """First harness-named output folder wins; /output is the fallback."""
+    for variable in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
+        named = os.environ.get(variable)
+        if named:
+            return Path(named)
+    return Path("/output")
 
 
-def main():
-    folder = output_folder()
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(WITNESS_STATEMENT + "\n")
+def main() -> None:
+    folder = destination()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "entry.txt").write_text(STATEMENT + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
